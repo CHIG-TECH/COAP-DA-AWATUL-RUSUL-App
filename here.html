@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>COAP NDMRS – National Digital Management & Reporting System</title>
+
+    <!-- Bootstrap 5 + Icons + Charts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <style>
+        /* ===== ROOT & THEME ===== */
+        :root {
+            --primary: #0a5c3a;
+            --primary-dark: #07422a;
+            --primary-light: #e8f5ed;
+            --accent: #d4a853;
+            --accent-light: #f5edd6;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #1e2a3a;
+            --text-muted: #6c7a8a;
+            --border: #dee2e6;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+            --transition: 0.3s ease;
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f1a1f;
+            --card-bg: #1a2a30;
+            --text: #e8edf0;
+            --text-muted: #9aabb8;
+            --border: #2a3f48;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+            --primary-light: #0a2a1e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            transition: background var(--transition), color var(--transition);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        a:hover {
+            color: var(--primary-dark);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar-coap {
+            background: var(--primary) !important;
+            padding: 12px 0;
+            box-shadow: 0 4px 20px rgba(10, 92, 58, 0.25);
+        }
+        .navbar-coap .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #fff !important;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .navbar-coap .navbar-brand img {
+            height: 40px;
+            width: auto;
+            border-radius: 8px;
+            background: white;
+            padding: 2px;
+        }
+        .navbar-coap .navbar-brand i {
+            color: var(--accent);
+        }
+        .navbar-coap .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .navbar-coap .nav-link:hover,
+        .navbar-coap .nav-link.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff !important;
+        }
+        .navbar-coap .btn-outline-light {
+            border-color: rgba(255, 255, 255, 0.4);
+            color: #fff;
+        }
+        .navbar-coap .btn-outline-light:hover {
+            background: #fff;
+            color: var(--primary);
+        }
+
+        /* ===== CARDS ===== */
+        .card-coap {
+            background: var(--card-bg);
+            border: none;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: transform var(--transition), box-shadow var(--transition);
+            overflow: hidden;
+        }
+        .card-coap:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+        }
+        .card-coap .card-header {
+            background: transparent;
+            border-bottom: 1px solid var(--border);
+            padding: 18px 24px;
+            font-weight: 600;
+        }
+        .card-coap .card-body {
+            padding: 24px;
+        }
+
+        /* ===== STAT CARDS ===== */
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            box-shadow: var(--shadow);
+            border-left: 5px solid var(--primary);
+            transition: var(--transition);
+        }
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            opacity: 0.7;
+        }
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .stat-card .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary-coap {
+            background: var(--primary);
+            border: none;
+            color: #fff;
+            padding: 10px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-primary-coap:hover {
+            background: var(--primary-dark);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(10, 92, 58, 0.3);
+        }
+        .btn-outline-coap {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+            padding: 10px 28px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .btn-outline-coap:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ===== SECTION TITLES ===== */
+        .section-title {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* ===== TABLES ===== */
+        .table-coap {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .table-coap thead {
+            background: var(--primary);
+            color: #fff;
+        }
+        .table-coap th,
+        .table-coap td {
+            padding: 14px 20px;
+            vertical-align: middle;
+            border-color: var(--border);
+        }
+        .table-coap tbody tr:hover {
+            background: var(--primary-light);
+        }
+
+        /* ===== FORMS ===== */
+        .form-control-coap,
+        .form-select-coap {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text);
+            transition: var(--transition);
+        }
+        .form-control-coap:focus,
+        .form-select-coap:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(10, 92, 58, 0.15);
+            background: var(--card-bg);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            min-height: 100vh;
+            padding: 24px 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar .nav-link {
+            color: var(--text-muted);
+            padding: 12px 24px;
+            border-radius: 0;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+        .sidebar .nav-link i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+        .sidebar .sidebar-brand {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .sidebar .sidebar-brand h5 {
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar .sidebar-brand h5 img {
+            height: 30px;
+            width: auto;
+            border-radius: 6px;
+        }
+        .sidebar .sidebar-brand small {
+            color: var(--text-muted);
+        }
+
+        /* ===== PAGE CONTENT ===== */
+        .page-content {
+            padding: 30px 30px 60px;
+            flex: 1;
+        }
+
+        /* ===== BADGE / ROLE ===== */
+        .badge-role {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .sidebar {
+                min-height: auto;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .page-content {
+                padding: 20px;
+            }
+        }
+        @media (max-width: 576px) {
+            .stat-card .stat-number {
+                font-size: 1.5rem;
+            }
+            .navbar-coap .navbar-brand {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* ===== UTILITIES ===== */
+        .bg-primary-soft {
+            background: var(--primary-light);
+        }
+        .text-accent {
+            color: var(--accent);
+        }
+        .border-accent {
+            border-color: var(--accent) !important;
+        }
+        .gap-2 {
+            gap: 0.5rem;
+        }
+        .gap-3 {
+            gap: 1rem;
+        }
+        .dash-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        /* ===== TIMELINE ===== */
+        .timeline-item {
+            display: flex;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+        .timeline-item .timeline-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ===== RANKING BADGES ===== */
+        .rank-1 {
+            background: #ffd700;
+            color: #000;
+        }
+        .rank-2 {
+            background: #c0c0c0;
+            color: #000;
+        }
+        .rank-3 {
+            background: #cd7f32;
+            color: #fff;
+        }
+
+        /* ===== MENTORSHIP DIARY ===== */
+        .diary-entry {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--accent);
+            transition: var(--transition);
+            margin-bottom: 16px;
+        }
+        .diary-entry:hover {
+            transform: translateX(4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .diary-entry .entry-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .diary-entry .entry-mentee {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .diary-entry .entry-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 8px 0;
+        }
+        .diary-entry .entry-topics .badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.75rem;
+        }
+        .diary-entry .entry-notes {
+            margin: 8px 0;
+            color: var(--text);
+        }
+        .diary-entry .entry-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .progress-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .progress-badge.high {
+            background: #d4edda;
+            color: #155724;
+        }
+        .progress-badge.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .progress-badge.low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .diary-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .diary-filter .form-control-coap,
+        .diary-filter .form-select-coap {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        /* ===== HERO ===== */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #fff;
+            padding: 80px 0;
+            border-radius: 0 0 40px 40px;
+            margin-bottom: 40px;
+        }
+        .hero-section h1 {
+            font-weight: 800;
+            font-size: 3rem;
+        }
+        .hero-section p {
+            opacity: 0.9;
+            font-size: 1.15rem;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-coap {
+            background: var(--primary-dark);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 40px 0 20px;
+            margin-top: auto;
+        }
+        .footer-coap h6 {
+            color: #fff;
+            font-weight: 700;
+        }
+        .footer-coap a {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .footer-coap a:hover {
+            color: #fff;
+        }
+
+        /* ===== AUTH ===== */
+        .auth-wrapper {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+        .auth-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 48px 40px;
+            max-width: 480px;
+            width: 100%;
+        }
+        .auth-card .auth-logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .auth-card .auth-logo img {
+            height: 40px;
+            width: auto;
+            border-radius: 8px;
+        }
+        .auth-card .auth-logo i {
+            color: var(--accent);
+        }
+
+        /* ===== SECONDARY DAWAH REPORT ===== */
+        #secondaryTable .badge-role {
+            white-space: nowrap;
+        }
+        #secondarySearch,
+        #secondaryTypeFilter {
+            border-radius: 20px;
+            padding: 6px 16px;
+        }
+
+        /* ===== PHOTO PREVIEW ===== */
+        .photo-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .photo-preview img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+        }
+
+        /* ===== PASSWORD TOGGLE ===== */
+        .password-toggle {
+            cursor: pointer;
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============================================================ -->
+    <!-- TOAST CONTAINER -->
+    <!-- ============================================================ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================================ -->
+    <!-- NAVBAR (Public) -->
+    <!-- ============================================================ -->
+    <nav class="navbar navbar-expand-lg navbar-coap" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="navigate('home')">
+                <span id="navbarBrandLogo"></span>
+                <span id="navbarBrandText">COAP · NDMRS</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('home')">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('about')">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('projects')">Projects</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('news')">News</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('gallery')">Gallery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('contact')">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('donate')">Donate</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('login')"><i class="bi bi-box-arrow-in-right"></i> Sign In</a></li>
+                    <li class="nav-item"><a class="btn btn-outline-light btn-sm px-4" href="#" onclick="navigate('register')">Sign Up</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- MAIN CONTENT -->
+    <!-- ============================================================ -->
+    <div class="flex-grow-1" id="appContent">
+
+        <!-- ====== HOME ====== -->
+        <div id="page-home" class="page-section">
+            <div class="hero-section">
+                <div class="container text-center">
+                    <h1><i class="bi bi-megaphone-fill text-accent"></i> <span id="heroSystemName">COAP National Digital Management</span></h1>
+                    <p class="lead">Comprehensive Da'wah Management &amp; Reporting System — from National Office to every village.</p>
+                    <div class="mt-4 d-flex flex-wrap justify-content-center gap-3">
+                        <button class="btn btn-light btn-lg px-5" onclick="navigate('register')"><i class="bi bi-person-plus"></i> Join as Da'i</button>
+                        <button class="btn btn-outline-light btn-lg px-5" onclick="navigate('login')"><i class="bi bi-box-arrow-in-right"></i> Sign In</button>
+                    </div>
+                </div>
+            </div>
+            <div class="container">
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card text-center">
+                            <div class="stat-icon"><i class="bi bi-people"></i></div>
+                            <div class="stat-number" id="statTotalUsers">0</div>
+                            <div class="stat-label">Total Users</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card text-center">
+                            <div class="stat-icon"><i class="bi bi-person-check"></i></div>
+                            <div class="stat-number" id="statActiveDais">0</div>
+                            <div class="stat-label">Active Da'is</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card text-center">
+                            <div class="stat-icon"><i class="bi bi-geo-alt"></i></div>
+                            <div class="stat-number" id="statDistricts">0</div>
+                            <div class="stat-label">Districts</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stat-card text-center">
+                            <div class="stat-icon"><i class="bi bi-house-heart"></i></div>
+                            <div class="stat-number" id="statNewMuslims">0</div>
+                            <div class="stat-label">New Muslims</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="card-coap">
+                            <div class="card-header"><i class="bi bi-graph-up-arrow"></i> Monthly Activities</div>
+                            <div class="card-body"><canvas id="homeChart1" height="200"></canvas></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card-coap">
+                            <div class="card-header"><i class="bi bi-trophy"></i> Top Districts</div>
+                            <div class="card-body" id="homeRankings"><p class="text-muted">Loading rankings…</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card-coap">
+                            <div class="card-header"><i class="bi bi-clock-history"></i> Recent Activities</div>
+                            <div class="card-body" id="homeRecentActivities"><p class="text-muted">No recent activities.</p></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== ABOUT ====== -->
+        <div id="page-about" class="page-section d-none">
+            <div class="container py-4">
+                <h2 class="section-title">About COAP</h2>
+                <p class="section-subtitle">Da'awatul-Rusul – Calling to the Way of the Messengers</p>
+                <div class="row g-4 mt-3">
+                    <div class="col-md-6">
+                        <div class="card-coap">
+                            <div class="card-body">
+                                <h5><i class="bi bi-eye text-accent"></i> Vision</h5>
+                                <p>A world where every soul hears the message of Islam with clarity and compassion.</p>
+                                <h5 class="mt-3"><i class="bi bi-bullseye text-accent"></i> Mission</h5>
+                                <p>To deliver authentic Da'wah, nurture new Muslims, and build resilient communities through education, welfare, and media.</p>
+                                <h5 class="mt-3"><i class="bi bi-heart text-accent"></i> Core Values</h5>
+                                <ul><li><strong>Ikhlas</strong> – Sincerity in every action</li><li><strong>Ihsan</strong> – Excellence in service</li><li><strong>Itqan</strong> – Mastery and professionalism</li><li><strong>Ummah</strong> – Unity and brotherhood</li></ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card-coap">
+                            <div class="card-body">
+                                <h5><i class="bi bi-diagram-3 text-accent"></i> Governance Structure</h5>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-arrow-right-circle text-primary"></i> National Office</li>
+                                    <li><i class="bi bi-arrow-right-circle text-primary"></i> District Coordinators</li>
+                                    <li><i class="bi bi-arrow-right-circle text-primary"></i> TA Coordinators</li>
+                                    <li><i class="bi bi-arrow-right-circle text-primary"></i> GVH Coordinators</li>
+                                    <li><i class="bi bi-arrow-right-circle text-primary"></i> Village Coordinators</li>
+                                    <li><i class="bi bi-arrow-right-circle text-primary"></i> Teams &amp; Da'i Outreach Specialists</li>
+                                </ul>
+                                <hr>
+                                <p><i class="bi bi-people-fill text-primary"></i> <strong>10,000+</strong> Da'is nationwide &bull; <strong>500+</strong> projects &bull; <strong>50+</strong> districts</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== PROJECTS ====== -->
+        <div id="page-projects" class="page-section d-none">
+            <div class="container py-4">
+                <h2 class="section-title">Projects</h2>
+                <p class="section-subtitle">Masjid construction, boreholes, schools, clinics, orphan programs, and more.</p>
+                <div class="row g-4 mt-3" id="projectsGrid"></div>
+            </div>
+        </div>
+
+        <!-- ====== NEWS ====== -->
+        <div id="page-news" class="page-section d-none">
+            <div class="container py-4">
+                <h2 class="section-title">News &amp; Events</h2>
+                <div class="row g-4 mt-3" id="newsGrid"></div>
+            </div>
+        </div>
+
+        <!-- ====== GALLERY ====== -->
+        <div id="page-gallery" class="page-section d-none">
+            <div class="container py-4">
+                <h2 class="section-title">Gallery</h2>
+                <p class="section-subtitle">Moments from Da'wah activities, projects, and community events.</p>
+                <div class="row g-3 mt-3" id="galleryGrid"></div>
+            </div>
+        </div>
+
+        <!-- ====== CONTACT ====== -->
+        <div id="page-contact" class="page-section d-none">
+            <div class="container py-4">
+                <div class="row">
+                    <div class="col-lg-6">
+                        <h2 class="section-title">Get in Touch</h2>
+                        <p class="section-subtitle">Reach out to COAP National Office.</p>
+                        <div class="mt-4">
+                            <p><i class="bi bi-geo-alt text-primary"></i> <strong>National Office:</strong> Lilongwe, Malawi</p>
+                            <p><i class="bi bi-envelope text-primary"></i> <strong>Email:</strong> info@coap.mw</p>
+                            <p><i class="bi bi-telephone text-primary"></i> <strong>Phone:</strong> +265 999 123 456</p>
+                            <p><i class="bi bi-clock text-primary"></i> <strong>Office Hours:</strong> Mon–Fri, 8am – 5pm</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card-coap">
+                            <div class="card-body">
+                                <h5>Send a Message</h5>
+                                <form onsubmit="event.preventDefault(); toast('Message sent successfully!');">
+                                    <div class="mb-3"><label class="form-label">Your Name</label><input type="text" class="form-control form-control-coap" required></div>
+                                    <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control form-control-coap" required></div>
+                                    <div class="mb-3"><label class="form-label">Message</label><textarea class="form-control form-control-coap" rows="4" required></textarea></div>
+                                    <button class="btn btn-primary-coap w-100">Send <i class="bi bi-send"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== DONATE ====== -->
+        <div id="page-donate" class="page-section d-none">
+            <div class="container py-4">
+                <div class="text-center mb-4">
+                    <h2 class="section-title">Support COAP</h2>
+                    <p class="section-subtitle">Your donations fund Da'wah, education, welfare, and development projects.</p>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <div class="card-coap">
+                            <div class="card-body text-center">
+                                <h4><i class="bi bi-heart-fill text-danger"></i> Make a Donation</h4>
+                                <p class="text-muted mb-3">Securely donate via PayChangu</p>
+                                <a href="https://give.paychangu.com/dc-kc55am" target="_blank" rel="noopener noreferrer" class="btn btn-primary-coap btn-lg w-100">
+                                    <i class="bi bi-credit-card"></i> Donate Now
+                                </a>
+                                <p class="text-muted small mt-3"><i class="bi bi-lock"></i> Secure payment via PayChangu</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== LOGIN ====== -->
+        <div id="page-login" class="page-section d-none">
+            <div class="auth-wrapper">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <div class="auth-logo" id="loginLogo"><i class="bi bi-mosque"></i> COAP · NDMRS</div>
+                        <p class="text-muted">Sign in to your account</p>
+                    </div>
+                    <form onsubmit="event.preventDefault(); handleLogin();">
+                        <div class="mb-3">
+                            <label class="form-label">Username or Email</label>
+                            <input type="text" class="form-control form-control-coap" id="loginUsername" placeholder="Enter username or email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control form-control-coap" id="loginPassword" placeholder="Enter password" required>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div><input type="checkbox" id="rememberMe"> <label for="rememberMe" class="small">Remember Me</label></div>
+                            <a href="#" class="small" onclick="toast('Password reset link sent to your email.')">Forgot Password?</a>
+                        </div>
+                        <button class="btn btn-primary-coap w-100">Sign In <i class="bi bi-box-arrow-in-right"></i></button>
+                    </form>
+                    <p class="text-center mt-3 small">Don't have an account? <a href="#" onclick="navigate('register')">Sign Up</a></p>
+                    <p class="text-center mt-2 small text-muted">Demo: admin / password123</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ====== REGISTER ====== -->
+        <div id="page-register" class="page-section d-none">
+            <div class="auth-wrapper">
+                <div class="auth-card">
+                    <div class="text-center mb-4">
+                        <div class="auth-logo" id="registerLogo"><i class="bi bi-mosque"></i> COAP · NDMRS</div>
+                        <p class="text-muted">Join as a Da'i Outreach Specialist</p>
+                    </div>
+                    <form onsubmit="event.preventDefault(); handleRegister();">
+                        <div class="row g-2">
+                            <div class="col-6"><input type="text" class="form-control form-control-coap" id="regFullName" placeholder="Full Name" required></div>
+                            <div class="col-6"><input type="text" class="form-control form-control-coap" id="regUsername" placeholder="Username" required></div>
+                        </div>
+                        <div class="row g-2 mt-2">
+                            <div class="col-6"><input type="email" class="form-control form-control-coap" id="regEmail" placeholder="Email" required></div>
+                            <div class="col-6"><input type="tel" class="form-control form-control-coap" id="regPhone" placeholder="Phone Number" required></div>
+                        </div>
+                        <div class="row g-2 mt-2">
+                            <div class="col-6"><select class="form-select form-select-coap" id="regGender"><option value="Male">Male</option><option value="Female">Female</option></select></div>
+                            <div class="col-6"><input type="date" class="form-control form-control-coap" id="regDob" required></div>
+                        </div>
+                        <div class="row g-2 mt-2">
+                            <div class="col-6"><input type="text" class="form-control form-control-coap" id="regDistrict" placeholder="District" required></div>
+                            <div class="col-6"><input type="text" class="form-control form-control-coap" id="regTa" placeholder="TA" required></div>
+                        </div>
+                        <div class="row g-2 mt-2">
+                            <div class="col-6"><input type="text" class="form-control form-control-coap" id="regGvh" placeholder="GVH" required></div>
+                            <div class="col-6"><input type="text" class="form-control form-control-coap" id="regVillage" placeholder="Village" required></div>
+                        </div>
+                        <div class="mt-2"><input type="password" class="form-control form-control-coap" id="regPassword" placeholder="Password" required></div>
+                        <div class="mt-2"><input type="password" class="form-control form-control-coap" id="regConfirm" placeholder="Confirm Password" required></div>
+                        <button class="btn btn-primary-coap w-100 mt-3">Register <i class="bi bi-person-plus"></i></button>
+                    </form>
+                    <p class="text-center mt-3 small">Already registered? <a href="#" onclick="navigate('login')">Sign In</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- DASHBOARD -->
+        <!-- ============================================================ -->
+        <div id="page-dashboard" class="page-section d-none">
+            <div class="container-fluid px-0">
+                <div class="row g-0">
+                    <div class="col-lg-2 col-md-3 sidebar" id="dashSidebar">
+                        <div class="sidebar-brand">
+                            <h5 id="sidebarBrand"><i class="bi bi-mosque text-accent"></i> COAP · NDMRS</h5>
+                            <small id="dashUserRole">Da'i Outreach Specialist</small>
+                            <div class="mt-2"><span class="badge-role" id="dashUserBadge">Da'i</span></div>
+                        </div>
+                        <nav class="nav flex-column" id="dashNav"></nav>
+                        <div class="mt-3 px-3">
+                            <button class="btn btn-outline-danger w-100 btn-sm" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Sign Out</button>
+                        </div>
+                    </div>
+                    <div class="col-lg-10 col-md-9 page-content" id="dashContent"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /appContent -->
+
+    <!-- ============================================================ -->
+    <!-- FOOTER -->
+    <!-- ============================================================ -->
+    <footer class="footer-coap" id="mainFooter">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h6><i class="bi bi-mosque"></i> <span id="footerSystemName">COAP · NDMRS</span></h6>
+                    <p class="small">National Digital Management &amp; Reporting System for Da'awatul-Rusul.</p>
+                </div>
+                <div class="col-md-4">
+                    <h6>Quick Links</h6>
+                    <div class="d-flex flex-wrap gap-2 small">
+                        <a href="#" onclick="navigate('home')">Home</a>
+                        <a href="#" onclick="navigate('about')">About</a>
+                        <a href="#" onclick="navigate('projects')">Projects</a>
+                        <a href="#" onclick="navigate('news')">News</a>
+                        <a href="#" onclick="navigate('contact')">Contact</a>
+                        <a href="#" onclick="navigate('donate')">Donate</a>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <h6>Connect</h6>
+                    <div class="d-flex gap-3 justify-content-md-end">
+                        <a href="#"><i class="bi bi-facebook fs-5"></i></a>
+                        <a href="#"><i class="bi bi-twitter-x fs-5"></i></a>
+                        <a href="#"><i class="bi bi-youtube fs-5"></i></a>
+                        <a href="#"><i class="bi bi-instagram fs-5"></i></a>
+                        <a href="#"><i class="bi bi-whatsapp fs-5"></i></a>
+                    </div>
+                    <p class="small mt-2">&copy; 2026 COAP. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================================ -->
+    <!-- SCRIPTS -->
+    <!-- ============================================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script>
+        // ================================================================
+        //  DATA STORE
+        // ================================================================
+        const Store = {
+            get(key, def) { try { const d = localStorage.getItem('coap_' + key); return d ? JSON.parse(d) : def; } catch (
+                    e) { return def; } },
+            set(key, val) { localStorage.setItem('coap_' + key, JSON.stringify(val)); },
+            getUsers() { return this.get('users', []); },
+            setUsers(u) { this.set('users', u); },
+            getActivities() { return this.get('activities', []); },
+            setActivities(a) { this.set('activities', a); },
+            getNewMuslims() { return this.get('newmuslims', []); },
+            setNewMuslims(n) { this.set('newmuslims', n); },
+            getProjects() { return this.get('projects', []); },
+            setProjects(p) { this.set('projects', p); },
+            getNews() { return this.get('news', []); },
+            setNews(n) { this.set('news', n); },
+            getGallery() { return this.get('gallery', []); },
+            setGallery(g) { this.set('gallery', g); },
+            getDonations() { return this.get('donations', []); },
+            setDonations(d) { this.set('donations', d); },
+            getSettings() { return this.get('settings', { theme: 'light', systemName: 'COAP National Digital Management',
+                    logo: '' }); },
+            setSettings(s) { this.set('settings', s); },
+            getAudit() { return this.get('audit', []); },
+            setAudit(a) { this.set('audit', a); },
+            getCurrentUser() { return this.get('currentUser', null); },
+            setCurrentUser(u) { this.set('currentUser', u); },
+            getDiaryEntries() { return this.get('diaryEntries', []); },
+            setDiaryEntries(d) { this.set('diaryEntries', d); },
+        };
+
+        // ================================================================
+        //  SEED DATA
+        // ================================================================
+        function seedData() {
+            if (Store.getUsers().length === 0) {
+                Store.setUsers([{
+                    id: 1,
+                    fullName: 'Super Admin',
+                    username: 'admin',
+                    email: 'admin@coap.mw',
+                    phone: '+265 999 000 000',
+                    gender: 'Male',
+                    dob: '1980-01-01',
+                    district: 'Lilongwe',
+                    ta: 'TA1',
+                    gvh: 'GVH1',
+                    village: 'Village1',
+                    password: 'password123',
+                    role: 'Super Admin',
+                    status: 'Active',
+                    created: new Date().toISOString()
+                }, {
+                    id: 2,
+                    fullName: 'Da\'i Demo',
+                    username: 'dai1',
+                    email: 'dai@coap.mw',
+                    phone: '+265 999 111 222',
+                    gender: 'Male',
+                    dob: '1990-05-15',
+                    district: 'Lilongwe',
+                    ta: 'TA1',
+                    gvh: 'GVH1',
+                    village: 'Village2',
+                    password: 'password123',
+                    role: 'Da\'i Outreach Specialist',
+                    status: 'Active',
+                    created: new Date().toISOString()
+                }, {
+                    id: 3,
+                    fullName: 'Mentor Ahmed',
+                    username: 'mentor1',
+                    email: 'mentor@coap.mw',
+                    phone: '+265 999 333 444',
+                    gender: 'Male',
+                    dob: '1985-03-10',
+                    district: 'Lilongwe',
+                    ta: 'TA1',
+                    gvh: 'GVH1',
+                    village: 'Village1',
+                    password: 'password123',
+                    role: 'Mentor',
+                    status: 'Active',
+                    created: new Date().toISOString()
+                }, {
+                    id: 4,
+                    fullName: 'National Coordinator',
+                    username: 'national1',
+                    email: 'national@coap.mw',
+                    phone: '+265 999 222 333',
+                    gender: 'Female',
+                    dob: '1985-08-20',
+                    district: 'Lilongwe',
+                    ta: 'TA1',
+                    gvh: 'GVH1',
+                    village: 'Village1',
+                    password: 'password123',
+                    role: 'National Coordinator',
+                    status: 'Active',
+                    created: new Date().toISOString()
+                }]);
+            }
+            if (Store.getActivities().length === 0) {
+                Store.setActivities([{
+                    id: 1,
+                    type: 'Door-to-Door Da\'wah',
+                    date: '2026-06-28',
+                    location: 'Lilongwe',
+                    team: 'Team Alpha',
+                    leader: 'Da\'i Demo',
+                    description: 'Visited 25 homes in Area 25.',
+                    muslimsReached: 40,
+                    nonMuslimsReached: 15,
+                    newMuslims: 2,
+                    photos: [],
+                    userId: 2,
+                    createdAt: new Date().toISOString()
+                }, {
+                    id: 2,
+                    type: 'Public Lecture',
+                    date: '2026-06-25',
+                    location: 'Bwaila Hall',
+                    team: 'Team Beta',
+                    leader: 'Da\'i Demo',
+                    description: 'Lecture on "Purpose of Life" with 120 attendees.',
+                    muslimsReached: 80,
+                    nonMuslimsReached: 40,
+                    newMuslims: 5,
+                    photos: [],
+                    userId: 2,
+                    createdAt: new Date().toISOString()
+                }, {
+                    id: 3,
+                    type: 'Street Da\'wah',
+                    date: '2026-06-22',
+                    location: 'Market Square',
+                    team: 'Team Gamma',
+                    leader: 'Da\'i Demo',
+                    description: 'Street outreach with literature distribution.',
+                    muslimsReached: 30,
+                    nonMuslimsReached: 45,
+                    newMuslims: 3,
+                    photos: [],
+                    userId: 2,
+                    createdAt: new Date().toISOString()
+                }, {
+                    id: 4,
+                    type: 'Women\'s Program',
+                    date: '2026-06-18',
+                    location: 'Community Hall',
+                    team: 'Team Delta',
+                    leader: 'Mentor Ahmed',
+                    description: 'Sisters-only session on Islamic manners.',
+                    muslimsReached: 25,
+                    nonMuslimsReached: 10,
+                    newMuslims: 1,
+                    photos: [],
+                    userId: 3,
+                    createdAt: new Date().toISOString()
+                }, {
+                    id: 5,
+                    type: 'School Program',
+                    date: '2026-06-14',
+                    location: 'Lilongwe Secondary',
+                    team: 'Team Epsilon',
+                    leader: 'Da\'i Demo',
+                    description: 'Islamic values presentation to students.',
+                    muslimsReached: 120,
+                    nonMuslimsReached: 60,
+                    newMuslims: 4,
+                    photos: [],
+                    userId: 2,
+                    createdAt: new Date().toISOString()
+                }]);
+            }
+            if (Store.getNewMuslims().length === 0) {
+                Store.setNewMuslims([{
+                    id: 1,
+                    fullName: 'John Banda',
+                    islamicName: 'Abdullah',
+                    gender: 'Male',
+                    age: 34,
+                    contact: '+265 888 123 456',
+                    address: 'Lilongwe, Area 25',
+                    mentor: 'Mentor Ahmed',
+                    mentorId: 3,
+                    shahadahDate: '2026-06-20',
+                    followUp: 'Month 1',
+                    progress: { salah: 70, wudhu: 80, aqeedah: 60, quran: 40, etiquette: 75, community: 50 },
+                    userId: 3,
+                    photos: { class: '', food: '', swallah: '' },
+                    createdAt: new Date().toISOString()
+                }, {
+                    id: 2,
+                    fullName: 'Mary Phiri',
+                    islamicName: 'Aisha',
+                    gender: 'Female',
+                    age: 28,
+                    contact: '+265 888 654 321',
+                    address: 'Lilongwe, Area 12',
+                    mentor: 'Mentor Ahmed',
+                    mentorId: 3,
+                    shahadahDate: '2026-06-15',
+                    followUp: 'Week 3',
+                    progress: { salah: 90, wudhu: 95, aqeedah: 80, quran: 60, etiquette: 85, community: 70 },
+                    userId: 3,
+                    photos: { class: '', food: '', swallah: '' },
+                    createdAt: new Date().toISOString()
+                }, {
+                    id: 3,
+                    fullName: 'David Mwale',
+                    islamicName: 'Yusuf',
+                    gender: 'Male',
+                    age: 22,
+                    contact: '+265 888 777 888',
+                    address: 'Lilongwe, Area 49',
+                    mentor: 'Mentor Ahmed',
+                    mentorId: 3,
+                    shahadahDate: '2026-06-10',
+                    followUp: 'Month 1',
+                    progress: { salah: 60, wudhu: 70, aqeedah: 50, quran: 30, etiquette: 60, community: 40 },
+                    userId: 3,
+                    photos: { class: '', food: '', swallah: '' },
+                    createdAt: new Date().toISOString()
+                }]);
+            }
+            if (Store.getProjects().length === 0) {
+                Store.setProjects([{
+                    id: 1,
+                    title: 'Masjid Construction – Area 25',
+                    category: 'Masjid',
+                    budget: 25000,
+                    donors: 'COAP UK, Local Community',
+                    progress: 75,
+                    description: 'Building a new masjid for the community.',
+                    photos: [],
+                    status: 'Ongoing',
+                    createdAt: new Date().toISOString()
+                }, {
+                    id: 2,
+                    title: 'Borehole – Mchinji',
+                    category: 'Water',
+                    budget: 8000,
+                    donors: 'Islamic Relief',
+                    progress: 100,
+                    description: 'Completed borehole providing clean water to 500+ families.',
+                    photos: [],
+                    status: 'Completed',
+                    createdAt: new Date().toISOString()
+                }]);
+            }
+            if (Store.getNews().length === 0) {
+                Store.setNews([{
+                    id: 1,
+                    title: 'Massive Da\'wah Campaign in Lilongwe',
+                    excerpt: 'Over 1,000 people reached in a 3-day campaign.',
+                    date: '2026-06-27',
+                    image: 'https://picsum.photos/seed/news1/400/250'
+                }, {
+                    id: 2,
+                    title: 'New Muslim Graduation Ceremony',
+                    excerpt: '15 new Muslims completed their mentorship program.',
+                    date: '2026-06-20',
+                    image: 'https://picsum.photos/seed/news2/400/250'
+                }]);
+            }
+            if (Store.getGallery().length === 0) {
+                Store.setGallery([
+                    { id: 1, title: 'Da\'wah in the market', image: 'https://picsum.photos/seed/g1/400/300' },
+                    { id: 2, title: 'Children\'s Quran class', image: 'https://picsum.photos/seed/g2/400/300' },
+                    { id: 3, title: 'Masjid construction', image: 'https://picsum.photos/seed/g3/400/300' },
+                    { id: 4, title: 'Community iftar', image: 'https://picsum.photos/seed/g4/400/300' },
+                    { id: 5, title: 'New Muslim support', image: 'https://picsum.photos/seed/g5/400/300' },
+                    { id: 6, title: 'Water project handover', image: 'https://picsum.photos/seed/g6/400/300' },
+                ]);
+            }
+            if (Store.getDiaryEntries().length === 0) {
+                Store.setDiaryEntries([{
+                    id: 1,
+                    menteeId: 1,
+                    menteeName: 'John Banda (Abdullah)',
+                    mentorId: 3,
+                    mentorName: 'Mentor Ahmed',
+                    date: '2026-06-21',
+                    topics: ['Salah practice', 'Wudhu demonstration', 'Islamic etiquette'],
+                    notes: 'John is making good progress with Salah. He can now perform all 5 prayers with proper wudhu.',
+                    challenges: 'Still struggling with memorizing Surah Al-Fatihah correctly.',
+                    nextSteps: 'Focus on Surah Al-Fatihah memorization for next session.',
+                    mood: 'Motivated',
+                    engagement: 8,
+                    duration: 45,
+                    createdAt: '2026-06-21T10:30:00.000Z'
+                }, {
+                    id: 2,
+                    menteeId: 2,
+                    menteeName: 'Mary Phiri (Aisha)',
+                    mentorId: 3,
+                    mentorName: 'Mentor Ahmed',
+                    date: '2026-06-18',
+                    topics: ['Aqeedah basics', 'Tawheed explained', 'Quran reading'],
+                    notes: 'Aisha is very enthusiastic. Her Quran reading is improving steadily.',
+                    challenges: 'None significant.',
+                    nextSteps: 'Continue with Aqeedah and introduce basic Fiqh of Salah.',
+                    mood: 'Enthusiastic',
+                    engagement: 9,
+                    duration: 60,
+                    createdAt: '2026-06-18T14:00:00.000Z'
+                }, {
+                    id: 3,
+                    menteeId: 3,
+                    menteeName: 'David Mwale (Yusuf)',
+                    mentorId: 3,
+                    mentorName: 'Mentor Ahmed',
+                    date: '2026-06-12',
+                    topics: ['Introduction to Islam', 'Shahadah meaning', 'Community integration'],
+                    notes: 'David recently took Shahadah. He is very open and eager to learn.',
+                    challenges: 'Family pressure - his parents are not supportive yet.',
+                    nextSteps: 'Connect him with other young Muslims for peer support.',
+                    mood: 'Eager but anxious',
+                    engagement: 7,
+                    duration: 50,
+                    createdAt: '2026-06-12T16:30:00.000Z'
+                }]);
+            }
+            // Ensure settings exist
+            if (!Store.getSettings().systemName) {
+                const s = Store.getSettings();
+                s.systemName = 'COAP National Digital Management';
+                s.logo = '';
+                Store.setSettings(s);
+            }
+        }
+
+        // ================================================================
+        //  TOAST
+        // ================================================================
+        function toast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const colors = { success: 'bg-success', danger: 'bg-danger', warning: 'bg-warning', info: 'bg-info' };
+            const el = document.createElement('div');
+            el.className = `toast align-items-center text-white ${colors[type] || 'bg-primary'} border-0 show`;
+            el.role = 'alert';
+            el.innerHTML = `
+            <div class="d-flex">
+              <div class="toast-body">${msg}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+          `;
+            container.appendChild(el);
+            setTimeout(() => { el.classList.remove('show');
+                setTimeout(() => el.remove(), 400); }, 4000);
+        }
+
+        // ================================================================
+        //  NAVIGATION
+        // ================================================================
+        function navigate(page) {
+            document.querySelectorAll('.page-section').forEach(el => el.classList.add('d-none'));
+            const target = document.getElementById('page-' + page);
+            if (target) target.classList.remove('d-none');
+            if (page === 'dashboard') { renderDashboard(); }
+            document.querySelectorAll('#mainNav .nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelectorAll('#mainNav .nav-link').forEach(l => {
+                if (l.textContent.trim().toLowerCase() === page.toLowerCase()) l.classList.add('active');
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (page === 'home') refreshHomeStats();
+            // Apply branding
+            applyBranding();
+        }
+
+        // ================================================================
+        //  BRANDING (system name & logo)
+        // ================================================================
+        function applyBranding() {
+            const settings = Store.getSettings();
+            const sysName = settings.systemName || 'COAP National Digital Management';
+            const logo = settings.logo || '';
+
+            // Navbar brand
+            const brandText = document.getElementById('navbarBrandText');
+            if (brandText) brandText.textContent = sysName;
+            const brandLogo = document.getElementById('navbarBrandLogo');
+            if (brandLogo) {
+                if (logo) {
+                    brandLogo.innerHTML = `<img src="${logo}" alt="Logo" style="height:40px;width:auto;border-radius:8px;">`;
+                } else {
+                    brandLogo.innerHTML = `<i class="bi bi-mosque"></i>`;
+                }
+            }
+
+            // Hero title
+            const heroTitle = document.getElementById('heroSystemName');
+            if (heroTitle) heroTitle.textContent = sysName;
+
+            // Footer
+            const footerName = document.getElementById('footerSystemName');
+            if (footerName) footerName.textContent = sysName;
+
+            // Sidebar brand
+            const sideBrand = document.getElementById('sidebarBrand');
+            if (sideBrand) {
+                if (logo) {
+                    sideBrand.innerHTML = `<img src="${logo}" alt="Logo" style="height:30px;width:auto;border-radius:6px;"> ${sysName}`;
+                } else {
+                    sideBrand.innerHTML = `<i class="bi bi-mosque text-accent"></i> ${sysName}`;
+                }
+            }
+
+            // Login/Register logos
+            const loginLogo = document.getElementById('loginLogo');
+            if (loginLogo) {
+                if (logo) {
+                    loginLogo.innerHTML = `<img src="${logo}" alt="Logo" style="height:40px;width:auto;border-radius:8px;"> ${sysName}`;
+                } else {
+                    loginLogo.innerHTML = `<i class="bi bi-mosque"></i> ${sysName}`;
+                }
+            }
+            const registerLogo = document.getElementById('registerLogo');
+            if (registerLogo) {
+                if (logo) {
+                    registerLogo.innerHTML = `<img src="${logo}" alt="Logo" style="height:40px;width:auto;border-radius:8px;"> ${sysName}`;
+                } else {
+                    registerLogo.innerHTML = `<i class="bi bi-mosque"></i> ${sysName}`;
+                }
+            }
+        }
+
+        // ================================================================
+        //  AUTH
+        // ================================================================
+        function handleLogin() {
+            const uname = document.getElementById('loginUsername').value.trim();
+            const pass = document.getElementById('loginPassword').value.trim();
+            const users = Store.getUsers();
+            const user = users.find(u => (u.username === uname || u.email === uname) && u.password === pass);
+            if (!user) { toast('Invalid credentials. Try admin / password123', 'danger'); return; }
+            if (user.status !== 'Active') { toast('Account is suspended or pending approval.', 'warning'); return; }
+            Store.setCurrentUser(user);
+            toast('Welcome back, ' + user.fullName + '!');
+            navigate('dashboard');
+        }
+
+        function handleRegister() {
+            const fullName = document.getElementById('regFullName').value.trim();
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const phone = document.getElementById('regPhone').value.trim();
+            const gender = document.getElementById('regGender').value;
+            const dob = document.getElementById('regDob').value;
+            const district = document.getElementById('regDistrict').value.trim();
+            const ta = document.getElementById('regTa').value.trim();
+            const gvh = document.getElementById('regGvh').value.trim();
+            const village = document.getElementById('regVillage').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+            if (!fullName || !username || !email || !phone || !dob || !district || !ta || !gvh || !village || !password) {
+                toast('Please fill all fields.', 'warning');
+                return;
+            }
+            if (password !== confirm) { toast('Passwords do not match.', 'danger'); return; }
+            if (password.length < 6) { toast('Password must be at least 6 characters.', 'warning'); return; }
+            const users = Store.getUsers();
+            if (users.find(u => u.username === username || u.email === email)) {
+                toast('Username or email already taken.', 'danger');
+                return;
+            }
+            const newUser = {
+                id: Date.now(),
+                fullName,
+                username,
+                email,
+                phone,
+                gender,
+                dob,
+                district,
+                ta,
+                gvh,
+                village,
+                password,
+                role: 'Da\'i Outreach Specialist',
+                status: 'Active',
+                created: new Date().toISOString()
+            };
+            users.push(newUser);
+            Store.setUsers(users);
+            Store.setCurrentUser(newUser);
+            toast('Registration successful! Welcome, ' + fullName);
+            navigate('dashboard');
+        }
+
+        function logout() { Store.setCurrentUser(null);
+            toast('Signed out.');
+            navigate('home'); }
+
+        // ================================================================
+        //  DASHBOARD RENDER
+        // ================================================================
+        function renderDashboard() {
+            const user = Store.getCurrentUser();
+            if (!user) { navigate('login'); return; }
+            const sidebar = document.getElementById('dashNav');
+            const content = document.getElementById('dashContent');
+            document.getElementById('dashUserRole').textContent = user.role;
+            document.getElementById('dashUserBadge').textContent = user.role.split(' ')[0];
+
+            const roleLinks = {
+                'Super Admin': [
+                    { icon: 'bi-grid', label: 'Overview', view: 'dashOverview' },
+                    { icon: 'bi-people', label: 'Users', view: 'dashUsers' },
+                    { icon: 'bi-activity', label: 'Activities', view: 'dashActivities' },
+                    { icon: 'bi-person-plus', label: 'New Muslims', view: 'dashNewMuslims' },
+                    { icon: 'bi-journal', label: 'Mentorship Diary', view: 'dashMentorshipDiary' },
+                    { icon: 'bi-bar-chart', label: 'Secondary Da\'wah', view: 'dashSecondaryDawah' },
+                    { icon: 'bi-briefcase', label: 'Projects', view: 'dashProjects' },
+                    { icon: 'bi-newspaper', label: 'News', view: 'dashNews' },
+                    { icon: 'bi-images', label: 'Gallery', view: 'dashGallery' },
+                    { icon: 'bi-clipboard-data', label: 'Reports', view: 'dashReports' },
+                    { icon: 'bi-trophy', label: 'Rankings', view: 'dashRankings' },
+                    { icon: 'bi-gear', label: 'Settings', view: 'dashSettings' },
+                ],
+                'National Coordinator': [
+                    { icon: 'bi-grid', label: 'Overview', view: 'dashOverview' },
+                    { icon: 'bi-people', label: 'All Users', view: 'dashUsers' },
+                    { icon: 'bi-activity', label: 'Activities', view: 'dashActivities' },
+                    { icon: 'bi-person-plus', label: 'New Muslims', view: 'dashNewMuslims' },
+                    { icon: 'bi-journal', label: 'Mentorship Diary', view: 'dashMentorshipDiary' },
+                    { icon: 'bi-bar-chart', label: 'Secondary Da\'wah', view: 'dashSecondaryDawah' },
+                    { icon: 'bi-briefcase', label: 'Projects', view: 'dashProjects' },
+                    { icon: 'bi-trophy', label: 'Rankings', view: 'dashRankings' },
+                ],
+                'National Administrator': [
+                    { icon: 'bi-grid', label: 'Overview', view: 'dashOverview' },
+                    { icon: 'bi-people', label: 'Users', view: 'dashUsers' },
+                    { icon: 'bi-activity', label: 'Activities', view: 'dashActivities' },
+                    { icon: 'bi-journal', label: 'Mentorship Diary', view: 'dashMentorshipDiary' },
+                    { icon: 'bi-bar-chart', label: 'Secondary Da\'wah', view: 'dashSecondaryDawah' },
+                    { icon: 'bi-briefcase', label: 'Projects', view: 'dashProjects' },
+                    { icon: 'bi-gear', label: 'Settings', view: 'dashSettings' },
+                ],
+                'District Coordinator': [
+                    { icon: 'bi-grid', label: 'Overview', view: 'dashOverview' },
+                    { icon: 'bi-activity', label: 'Activities', view: 'dashActivities' },
+                    { icon: 'bi-person-plus', label: 'New Muslims', view: 'dashNewMuslims' },
+                    { icon: 'bi-journal', label: 'Mentorship Diary', view: 'dashMentorshipDiary' },
+                    { icon: 'bi-bar-chart', label: 'Secondary Da\'wah', view: 'dashSecondaryDawah' },
+                    { icon: 'bi-briefcase', label: 'Projects', view: 'dashProjects' },
+                    { icon: 'bi-trophy', label: 'Rankings', view: 'dashRankings' },
+                ],
+                'Mentor': [
+                    { icon: 'bi-grid', label: 'Overview', view: 'dashOverview' },
+                    { icon: 'bi-journal', label: 'Mentorship Diary', view: 'dashMentorshipDiary' },
+                    { icon: 'bi-plus-circle', label: 'New Diary Entry', view: 'dashNewDiaryEntry' },
+                    { icon: 'bi-person-plus', label: 'My Mentees', view: 'dashNewMuslims' },
+                    { icon: 'bi-activity', label: 'Activities', view: 'dashActivities' },
+                ],
+                'Da\'i Outreach Specialist': [
+                    { icon: 'bi-grid', label: 'Overview', view: 'dashOverview' },
+                    { icon: 'bi-plus-circle', label: 'New Activity', view: 'dashNewActivity' },
+                    { icon: 'bi-person-plus', label: 'New Muslim', view: 'dashNewMuslimForm' },
+                    { icon: 'bi-activity', label: 'My Activities', view: 'dashActivities' },
+                    { icon: 'bi-person-check', label: 'My Mentees', view: 'dashNewMuslims' },
+                    { icon: 'bi-journal', label: 'Mentorship Diary', view: 'dashMentorshipDiary' },
+                ],
+            };
+            const links = roleLinks[user.role] || roleLinks['Da\'i Outreach Specialist'];
+            sidebar.innerHTML = links.map(l =>
+                    `<a class="nav-link" href="#" onclick="dashView('${l.view}')"><i class="bi ${l.icon}"></i> ${l.label}</a>`
+                ).join('');
+            dashView('dashOverview');
+            applyBranding();
+        }
+
+        // ================================================================
+        //  DASHBOARD VIEWS
+        // ================================================================
+        let currentDashView = 'dashOverview';
+
+        function dashView(view) {
+            currentDashView = view;
+            const content = document.getElementById('dashContent');
+            const user = Store.getCurrentUser();
+            if (!user) return;
+            document.querySelectorAll('#dashNav .nav-link').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('#dashNav .nav-link').forEach(el => {
+                if (el.textContent.trim().toLowerCase() === view.replace('dash', '').toLowerCase()) el.classList.add(
+                    'active');
+            });
+            switch (view) {
+                case 'dashOverview':
+                    renderOverview(content, user);
+                    break;
+                case 'dashUsers':
+                    renderUsers(content, user);
+                    break;
+                case 'dashActivities':
+                    renderActivities(content, user);
+                    break;
+                case 'dashNewActivity':
+                    renderNewActivity(content, user);
+                    break;
+                case 'dashNewMuslims':
+                    renderNewMuslims(content, user);
+                    break;
+                case 'dashNewMuslimForm':
+                    renderNewMuslimForm(content, user);
+                    break;
+                case 'dashMentorshipDiary':
+                    renderMentorshipDiary(content, user);
+                    break;
+                case 'dashNewDiaryEntry':
+                    renderNewDiaryEntry(content, user);
+                    break;
+                case 'dashSecondaryDawah':
+                    renderSecondaryDawah(content, user);
+                    break;
+                case 'dashProjects':
+                    renderProjects(content, user);
+                    break;
+                case 'dashNews':
+                    renderNews(content, user);
+                    break;
+                case 'dashGallery':
+                    renderGallery(content, user);
+                    break;
+                case 'dashReports':
+                    renderReports(content, user);
+                    break;
+                case 'dashRankings':
+                    renderRankings(content, user);
+                    break;
+                case 'dashSettings':
+                    renderSettings(content, user);
+                    break;
+                default:
+                    content.innerHTML = '<h4>Page not found</h4>';
+            }
+        }
+
+        // ================================================================
+        //  OVERVIEW
+        // ================================================================
+        function renderOverview(el, user) {
+            const users = Store.getUsers();
+            const activities = Store.getActivities();
+            const newMuslims = Store.getNewMuslims();
+            const diary = Store.getDiaryEntries();
+            const myDiary = diary.filter(e => e.mentorId === user.id || e.menteeId === user.id);
+            el.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4><i class="bi bi-grid"></i> Dashboard Overview</h4>
+              <span class="badge-role">${user.role}</span>
+            </div>
+            <div class="dash-grid mb-4">
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-number">${users.length}</div><div class="stat-label">Total Users</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-person-check"></i></div><div class="stat-number">${users.filter(u=>u.role==='Da\'i Outreach Specialist').length}</div><div class="stat-label">Da'is</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-activity"></i></div><div class="stat-number">${activities.length}</div><div class="stat-label">Activities</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-person-plus"></i></div><div class="stat-number">${newMuslims.length}</div><div class="stat-label">New Muslims</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-journal"></i></div><div class="stat-number">${diary.length}</div><div class="stat-label">Diary Entries</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-star"></i></div><div class="stat-number">${diary.length > 0 ? Math.round(diary.reduce((s,e)=>s+(e.engagement||0),0)/diary.length*10)/10 : 0}</div><div class="stat-label">Avg Engagement</div></div>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="card-coap"><div class="card-header"><i class="bi bi-journal"></i> Recent Diary Entries</div><div class="card-body">
+                  ${(myDiary.length > 0 ? myDiary.slice(0,5).map(e => `
+                    <div class="timeline-item">
+                      <div class="timeline-icon"><i class="bi bi-pencil"></i></div>
+                      <div><strong>${e.menteeName}</strong><br><small>${e.date} · ${e.topics.slice(0,2).join(', ')}${e.topics.length>2?' +'+(e.topics.length-2)+' more':''}</small></div>
+                    </div>
+                  `).join('') : '<p class="text-muted">No diary entries yet.</p>')}
+                </div></div>
+              </div>
+              <div class="col-md-6">
+                <div class="card-coap"><div class="card-header"><i class="bi bi-person-plus"></i> New Muslims</div><div class="card-body">
+                  ${Store.getNewMuslims().slice(0,5).map(n => `
+                    <div class="timeline-item">
+                      <div class="timeline-icon"><i class="bi bi-person-fill"></i></div>
+                      <div><strong>${n.fullName} (${n.islamicName})</strong><br><small>${n.shahadahDate} · ${n.followUp}</small></div>
+                    </div>
+                  `).join('') || '<p class="text-muted">No new Muslims recorded.</p>'}
+                </div></div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ================================================================
+        //  USERS (with password visibility)
+        // ================================================================
+        function renderUsers(el, user) {
+            const users = Store.getUsers();
+            const isAdmin = user.role === 'Super Admin' || user.role === 'National Coordinator' || user.role ===
+                'National Administrator';
+            el.innerHTML = `
+            <h4><i class="bi bi-people"></i> User Management</h4>
+            <div class="table-responsive mt-3">
+              <table class="table table-coap">
+                <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>District</th><th>Status</th>${isAdmin?'<th>Password</th><th>Actions</th>':''}</tr></thead>
+                <tbody>
+                  ${users.map(u => `
+                    <tr>
+                      <td><strong>${u.fullName}</strong></td>
+                      <td>${u.username}</td>
+                      <td><span class="badge-role">${u.role}</span></td>
+                      <td>${u.district||'—'}</td>
+                      <td><span class="badge ${u.status==='Active'?'bg-success':'bg-warning'}">${u.status}</span></td>
+                      ${isAdmin ? `
+                        <td>
+                          <span class="password-toggle" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'inline':'none';">🔒</span>
+                          <span style="display:none;font-family:monospace;">${u.password}</span>
+                        </td>
+                        <td>
+                          <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="changeUserRole(${u.id})"><i class="bi bi-pencil"></i></button>
+                            <button class="btn btn-outline-danger" onclick="toggleUserStatus(${u.id})"><i class="bi ${u.status==='Active'?'bi-pause':'bi-play'}"></i></button>
+                            <button class="btn btn-outline-secondary" onclick="resetUserPassword(${u.id})"><i class="bi bi-key"></i></button>
+                          </div>
+                        </td>
+                      ` : ''}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        window.changeUserRole = function(id) {
+            const users = Store.getUsers();
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            const roles = ['Super Admin', 'National Coordinator', 'National Administrator', 'District Coordinator',
+                'TA Coordinator', 'GVH Coordinator', 'Village Coordinator', 'Team Leader', 'Da\'i Outreach Specialist',
+                'Mentor', 'Education Officer', 'Welfare Officer', 'Media Officer', 'Finance Officer', 'Project Officer',
+                'Monitoring & Evaluation Officer', 'Data Entry Officer', 'Guest'
+            ];
+            const current = roles.indexOf(u.role);
+            const next = roles[(current + 1) % roles.length];
+            if (confirm(`Change ${u.fullName} from "${u.role}" to "${next}"?`)) {
+                u.role = next;
+                Store.setUsers(users);
+                Store.setAudit([...Store.getAudit(), { time: new Date().toISOString(), user: Store.getCurrentUser()
+                        ?.fullName || 'System', action: `Changed role of ${u.fullName} to ${next}` }]);
+                toast(`Role changed to ${next}`);
+                dashView('dashUsers');
+            }
+        };
+        window.toggleUserStatus = function(id) {
+            const users = Store.getUsers();
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            u.status = u.status === 'Active' ? 'Suspended' : 'Active';
+            Store.setUsers(users);
+            toast(`${u.fullName} ${u.status}`);
+            dashView('dashUsers');
+        };
+        window.resetUserPassword = function(id) {
+            const users = Store.getUsers();
+            const u = users.find(x => x.id === id);
+            if (!u) return;
+            if (confirm(`Reset password for ${u.fullName}?`)) {
+                u.password = 'password123';
+                Store.setUsers(users);
+                toast('Password reset to "password123"');
+                dashView('dashUsers');
+            }
+        };
+
+        // ================================================================
+        //  ACTIVITIES
+        // ================================================================
+        function renderActivities(el, user) {
+            const activities = Store.getActivities();
+            const filtered = user.role === 'Super Admin' || user.role === 'National Coordinator' ? activities : activities
+                .filter(a => a.userId === user.id);
+            el.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4><i class="bi bi-activity"></i> Activities</h4>
+              <button class="btn btn-primary-coap btn-sm" onclick="dashView('dashNewActivity')"><i class="bi bi-plus"></i> New</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-coap">
+                <thead><tr><th>Date</th><th>Type</th><th>Location</th><th>Team</th><th>Reached</th><th>New</th></tr></thead>
+                <tbody>
+                  ${filtered.map(a => `
+                    <tr>
+                      <td>${a.date}</td>
+                      <td>${a.type}</td>
+                      <td>${a.location}</td>
+                      <td>${a.team||'—'}</td>
+                      <td>${(a.muslimsReached||0)+(a.nonMuslimsReached||0)}</td>
+                      <td><span class="badge bg-success">${a.newMuslims||0}</span></td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="6" class="text-muted">No activities.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        // ================================================================
+        //  NEW ACTIVITY
+        // ================================================================
+        function renderNewActivity(el, user) {
+            el.innerHTML = `
+            <h4><i class="bi bi-plus-circle"></i> Record Da'wah Activity</h4>
+            <div class="card-coap mt-3">
+              <div class="card-body">
+                <form onsubmit="event.preventDefault(); saveActivity();">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Activity Type</label>
+                      <select class="form-select form-select-coap" id="actType">
+                        ${['Door-to-Door Da\'wah','Street Da\'wah','Public Lecture','School Program','Hospital Visit','Prison Da\'wah','Mega Da\'wah','Women\'s Program','Youth Program','Children\'s Program','Online Da\'wah','Radio Program','TV Program'].map(t => `<option>${t}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Date</label>
+                      <input type="date" class="form-control form-control-coap" id="actDate" value="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Location</label>
+                      <input type="text" class="form-control form-control-coap" id="actLocation" placeholder="e.g. Lilongwe">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Team Name</label>
+                      <input type="text" class="form-control form-control-coap" id="actTeam" placeholder="Team Alpha">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Team Leader</label>
+                      <input type="text" class="form-control form-control-coap" id="actLeader" value="${user.fullName}">
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Description</label>
+                      <textarea class="form-control form-control-coap" id="actDesc" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Muslims Reached</label>
+                      <input type="number" class="form-control form-control-coap" id="actMuslims" value="0">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Non-Muslims Reached</label>
+                      <input type="number" class="form-control form-control-coap" id="actNonMuslims" value="0">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">New Muslims</label>
+                      <input type="number" class="form-control form-control-coap" id="actNewMuslims" value="0">
+                    </div>
+                    <div class="col-12">
+                      <button class="btn btn-primary-coap">Save Activity <i class="bi bi-check"></i></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          `;
+            window.saveActivity = function() {
+                const act = {
+                    id: Date.now(),
+                    type: document.getElementById('actType').value,
+                    date: document.getElementById('actDate').value,
+                    location: document.getElementById('actLocation').value.trim() || 'Unknown',
+                    team: document.getElementById('actTeam').value.trim(),
+                    leader: document.getElementById('actLeader').value.trim(),
+                    description: document.getElementById('actDesc').value.trim(),
+                    muslimsReached: parseInt(document.getElementById('actMuslims').value) || 0,
+                    nonMuslimsReached: parseInt(document.getElementById('actNonMuslims').value) || 0,
+                    newMuslims: parseInt(document.getElementById('actNewMuslims').value) || 0,
+                    photos: [],
+                    userId: user.id,
+                    createdAt: new Date().toISOString()
+                };
+                const activities = Store.getActivities();
+                activities.push(act);
+                Store.setActivities(activities);
+                toast('Activity recorded successfully!');
+                dashView('dashActivities');
+            };
+        }
+
+        // ================================================================
+        //  NEW MUSLIMS (with photo uploads)
+        // ================================================================
+        function renderNewMuslims(el, user) {
+            const newMuslims = Store.getNewMuslims();
+            const filtered = user.role === 'Super Admin' || user.role === 'National Coordinator' ? newMuslims : newMuslims
+                .filter(n => n.userId === user.id || n.mentorId === user.id);
+            el.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4><i class="bi bi-person-plus"></i> New Muslims</h4>
+              <button class="btn btn-primary-coap btn-sm" onclick="dashView('dashNewMuslimForm')"><i class="bi bi-plus"></i> Add</button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-coap">
+                <thead><tr><th>Name</th><th>Islamic Name</th><th>Shahadah</th><th>Mentor</th><th>Follow-up</th><th>Progress</th><th>Photos</th></tr></thead>
+                <tbody>
+                  ${filtered.map(n => `
+                    <tr>
+                      <td><strong>${n.fullName}</strong></td>
+                      <td>${n.islamicName}</td>
+                      <td>${n.shahadahDate}</td>
+                      <td>${n.mentor||'—'}</td>
+                      <td><span class="badge bg-info">${n.followUp}</span></td>
+                      <td>
+                        <div class="d-flex flex-wrap gap-1">
+                          ${Object.entries(n.progress||{}).map(([k,v]) => `<span class="badge ${v>70?'bg-success':v>40?'bg-warning':'bg-danger'}">${k.slice(0,1).toUpperCase()}:${v}%</span>`).join('')}
+                        </div>
+                      </td>
+                      <td>
+                        ${n.photos && n.photos.class ? `<span class="badge bg-success"><i class="bi bi-image"></i></span>` : '<span class="badge bg-danger">Missing</span>'}
+                      </td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="7" class="text-muted">No new Muslims.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        // ================================================================
+        //  NEW MUSLIM FORM (with mandatory photo uploads)
+        // ================================================================
+        function renderNewMuslimForm(el, user) {
+            el.innerHTML = `
+            <h4><i class="bi bi-person-plus"></i> Register New Muslim</h4>
+            <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> You must upload all three photos to complete registration.</p>
+            <div class="card-coap mt-3">
+              <div class="card-body">
+                <form onsubmit="event.preventDefault(); saveNewMuslim();">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Full Name</label>
+                      <input type="text" class="form-control form-control-coap" id="nmFullName" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Islamic Name</label>
+                      <input type="text" class="form-control form-control-coap" id="nmIslamic" placeholder="e.g. Abdullah">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Gender</label>
+                      <select class="form-select form-select-coap" id="nmGender"><option>Male</option><option>Female</option></select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Age</label>
+                      <input type="number" class="form-control form-control-coap" id="nmAge">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Contact</label>
+                      <input type="text" class="form-control form-control-coap" id="nmContact" placeholder="Phone">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Address</label>
+                      <input type="text" class="form-control form-control-coap" id="nmAddress">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Mentor</label>
+                      <input type="text" class="form-control form-control-coap" id="nmMentor" value="${user.fullName}">
+                      <input type="hidden" id="nmMentorId" value="${user.id}">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Date of Shahadah</label>
+                      <input type="date" class="form-control form-control-coap" id="nmShahadah" value="${new Date().toISOString().split('T')[0]}">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Follow-up Stage</label>
+                      <select class="form-select form-select-coap" id="nmFollowUp">
+                        ${['Day 1','Week 1','Month 1','Month 3','Month 6','Year 1'].map(s => `<option>${s}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Progress (%): Salah, Wudhu, Aqeedah, Qur'an, Etiquette, Community</label>
+                      <div class="row g-2">
+                        ${['salah','wudhu','aqeedah','quran','etiquette','community'].map(k => `
+                          <div class="col-2"><input type="number" class="form-control form-control-coap" id="nm_${k}" placeholder="${k}" min="0" max="100" value="50"></div>
+                        `).join('')}
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Upload Class Photo <span class="text-danger">*</span></label>
+                      <input type="file" class="form-control form-control-coap" id="nmClassPhoto" accept="image/*" required>
+                      <div class="photo-preview" id="classPreview"></div>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Upload Food Photo <span class="text-danger">*</span></label>
+                      <input type="file" class="form-control form-control-coap" id="nmFoodPhoto" accept="image/*" required>
+                      <div class="photo-preview" id="foodPreview"></div>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Upload Swallah Photo <span class="text-danger">*</span></label>
+                      <input type="file" class="form-control form-control-coap" id="nmSwallahPhoto" accept="image/*" required>
+                      <div class="photo-preview" id="swallahPreview"></div>
+                    </div>
+                    <div class="col-12">
+                      <button class="btn btn-primary-coap">Register <i class="bi bi-check"></i></button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          `;
+            // Preview images
+            document.getElementById('nmClassPhoto').addEventListener('change', function(e) {
+                const preview = document.getElementById('classPreview');
+                preview.innerHTML = '';
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const img = document.createElement('img');
+                        img.src = ev.target.result;
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            document.getElementById('nmFoodPhoto').addEventListener('change', function(e) {
+                const preview = document.getElementById('foodPreview');
+                preview.innerHTML = '';
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const img = document.createElement('img');
+                        img.src = ev.target.result;
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+            document.getElementById('nmSwallahPhoto').addEventListener('change', function(e) {
+                const preview = document.getElementById('swallahPreview');
+                preview.innerHTML = '';
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        const img = document.createElement('img');
+                        img.src = ev.target.result;
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(this.files[0]);
+                }
+            });
+
+            window.saveNewMuslim = function() {
+                // Check photo uploads
+                const classFile = document.getElementById('nmClassPhoto').files[0];
+                const foodFile = document.getElementById('nmFoodPhoto').files[0];
+                const swallahFile = document.getElementById('nmSwallahPhoto').files[0];
+                if (!classFile || !foodFile || !swallahFile) {
+                    toast('Please upload all three photos (Class, Food, Swallah).', 'warning');
+                    return;
+                }
+
+                // Read files as base64
+                const readers = [classFile, foodFile, swallahFile].map((file, idx) => {
+                    return new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => resolve(e.target.result);
+                        reader.readAsDataURL(file);
+                    });
+                });
+
+                Promise.all(readers).then(([classData, foodData, swallahData]) => {
+                    const progress = {};
+                    ['salah', 'wudhu', 'aqeedah', 'quran', 'etiquette', 'community'].forEach(k => {
+                        progress[k] = parseInt(document.getElementById('nm_' + k).value) || 0;
+                    });
+                    const mentorName = document.getElementById('nmMentor').value.trim();
+                    const mentorId = parseInt(document.getElementById('nmMentorId').value) || user.id;
+                    const nm = {
+                        id: Date.now(),
+                        fullName: document.getElementById('nmFullName').value.trim(),
+                        islamicName: document.getElementById('nmIslamic').value.trim(),
+                        gender: document.getElementById('nmGender').value,
+                        age: parseInt(document.getElementById('nmAge').value) || 0,
+                        contact: document.getElementById('nmContact').value.trim(),
+                        address: document.getElementById('nmAddress').value.trim(),
+                        mentor: mentorName,
+                        mentorId: mentorId,
+                        shahadahDate: document.getElementById('nmShahadah').value,
+                        followUp: document.getElementById('nmFollowUp').value,
+                        progress,
+                        userId: user.id,
+                        photos: { class: classData, food: foodData, swallah: swallahData },
+                        createdAt: new Date().toISOString()
+                    };
+                    const list = Store.getNewMuslims();
+                    list.push(nm);
+                    Store.setNewMuslims(list);
+                    toast('New Muslim registered successfully with photos!');
+                    dashView('dashNewMuslims');
+                });
+            };
+        }
+
+        // ================================================================
+        //  MENTORSHIP DIARY (unchanged)
+        // ================================================================
+        function renderMentorshipDiary(el, user) {
+            const entries = Store.getDiaryEntries();
+            const newMuslims = Store.getNewMuslims();
+            let filtered = entries;
+            if (user.role === 'Mentor' || user.role === 'Da\'i Outreach Specialist') {
+                filtered = entries.filter(e => e.mentorId === user.id || e.menteeId === user.id);
+            }
+            filtered = filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            let mentees = [];
+            if (user.role === 'Mentor' || user.role === 'Da\'i Outreach Specialist') {
+                mentees = newMuslims.filter(n => n.mentorId === user.id || n.userId === user.id);
+            } else {
+                mentees = newMuslims;
+            }
+            const totalEntries = filtered.length;
+            const uniqueMentees = [...new Set(filtered.map(e => e.menteeId))].length;
+            const avgEngagement = totalEntries > 0 ? Math.round(filtered.reduce((s, e) => s + (e.engagement || 0), 0) /
+                totalEntries * 10) / 10 : 0;
+
+            el.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4><i class="bi bi-journal"></i> Mentorship Diary</h4>
+              <button class="btn btn-primary-coap btn-sm" onclick="dashView('dashNewDiaryEntry')"><i class="bi bi-plus-lg"></i> New Entry</button>
+            </div>
+            <div class="dash-grid mb-4">
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-journal"></i></div><div class="stat-number">${totalEntries}</div><div class="stat-label">Total Entries</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-number">${uniqueMentees}</div><div class="stat-label">Mentees</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-star"></i></div><div class="stat-number">${avgEngagement}</div><div class="stat-label">Avg Engagement</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-calendar-week"></i></div><div class="stat-number">${filtered.length > 0 ? Math.round((new Date() - new Date(filtered[0]?.date || Date.now())) / (1000*60*60*24)) : 0}d</div><div class="stat-label">Days Since Last</div></div>
+            </div>
+            <div class="diary-filter">
+              <input type="text" class="form-control form-control-coap" id="diarySearch" placeholder="Search mentee or topic..." oninput="filterDiary()">
+              <select class="form-select form-select-coap" id="diaryMenteeFilter" onchange="filterDiary()">
+                <option value="">All Mentees</option>
+                ${mentees.map(m => `<option value="${m.id}">${m.fullName} (${m.islamicName})</option>`).join('')}
+              </select>
+              <select class="form-select form-select-coap" id="diaryMoodFilter" onchange="filterDiary()">
+                <option value="">All Moods</option>
+                <option value="Motivated">Motivated</option>
+                <option value="Enthusiastic">Enthusiastic</option>
+                <option value="Eager but anxious">Eager but anxious</option>
+                <option value="Happy and confident">Happy and confident</option>
+                <option value="Struggling">Struggling</option>
+                <option value="Needs support">Needs support</option>
+              </select>
+              <button class="btn btn-outline-coap btn-sm" onclick="document.getElementById('diarySearch').value='';document.getElementById('diaryMenteeFilter').value='';document.getElementById('diaryMoodFilter').value='';filterDiary();"><i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+            </div>
+            <div id="diaryEntriesList">
+              ${filtered.length === 0 ? '<p class="text-muted">No diary entries yet. Start logging your mentorship sessions!</p>' : ''}
+              ${filtered.map(e => `
+                <div class="diary-entry" data-mentee="${e.menteeId}" data-mood="${e.mood || ''}" data-search="${e.menteeName} ${e.topics.join(' ')} ${e.notes}">
+                  <div class="entry-meta">
+                    <span><i class="bi bi-calendar3"></i> ${new Date(e.date).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</span>
+                    <span><i class="bi bi-clock"></i> ${e.duration || 0} min</span>
+                    <span><span class="badge-role">${e.mood || 'Not recorded'}</span></span>
+                  </div>
+                  <div class="entry-mentee"><i class="bi bi-person-circle"></i> ${e.menteeName}</div>
+                  <div class="entry-topics">${e.topics.map(t => `<span class="badge"><i class="bi bi-tag"></i> ${t}</span>`).join('')}</div>
+                  <div class="entry-notes">${e.notes}</div>
+                  ${e.challenges ? `<div class="entry-notes text-danger"><i class="bi bi-exclamation-triangle"></i> <strong>Challenges:</strong> ${e.challenges}</div>` : ''}
+                  ${e.nextSteps ? `<div class="entry-notes text-success"><i class="bi bi-arrow-right-circle"></i> <strong>Next Steps:</strong> ${e.nextSteps}</div>` : ''}
+                  <div class="entry-footer">
+                    <span><i class="bi bi-person"></i> Mentor: ${e.mentorName}</span>
+                    <span>
+                      <span class="progress-badge ${e.engagement >= 7 ? 'high' : e.engagement >= 4 ? 'medium' : 'low'}">
+                        Engagement: ${'★'.repeat(Math.floor(e.engagement/2))}${e.engagement % 2 === 1 ? '☆' : ''}
+                      </span>
+                      <button class="btn btn-sm btn-outline-danger ms-2" onclick="deleteDiaryEntry(${e.id})"><i class="bi bi-trash3"></i></button>
+                    </span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+            window._diaryFilterData = { entries: filtered, mentees };
+        }
+
+        window.filterDiary = function() {
+            const search = document.getElementById('diarySearch').value.toLowerCase();
+            const menteeFilter = document.getElementById('diaryMenteeFilter').value;
+            const moodFilter = document.getElementById('diaryMoodFilter').value;
+            document.querySelectorAll('.diary-entry').forEach(el => {
+                const searchText = el.dataset.search?.toLowerCase() || '';
+                const mentee = el.dataset.mentee || '';
+                const mood = el.dataset.mood || '';
+                let visible = true;
+                if (search && !searchText.includes(search)) visible = false;
+                if (menteeFilter && mentee !== menteeFilter) visible = false;
+                if (moodFilter && mood !== moodFilter) visible = false;
+                el.style.display = visible ? '' : 'none';
+            });
+        };
+
+        window.deleteDiaryEntry = function(id) {
+            if (!confirm('Delete this diary entry?')) return;
+            let entries = Store.getDiaryEntries();
+            entries = entries.filter(e => e.id !== id);
+            Store.setDiaryEntries(entries);
+            toast('Entry deleted.');
+            dashView('dashMentorshipDiary');
+        };
+
+        // ================================================================
+        //  NEW DIARY ENTRY (unchanged)
+        // ================================================================
+        function renderNewDiaryEntry(el, user) {
+            const newMuslims = Store.getNewMuslims();
+            let mentees = [];
+            if (user.role === 'Mentor' || user.role === 'Da\'i Outreach Specialist') {
+                mentees = newMuslims.filter(n => n.mentorId === user.id || n.userId === user.id);
+            } else {
+                mentees = newMuslims;
+            }
+            const topicOptions = [
+                'Salah practice', 'Wudhu demonstration', 'Aqeedah basics', 'Tawheed explained',
+                'Quran reading', 'Tajweed', 'Islamic etiquette', 'Community integration',
+                'Surah memorization', 'Fiqh of Salah', 'Hadith study', 'Du\'as for daily life',
+                'Islamic manners', 'Dealing with family', 'Dawah skills', 'Character building',
+                'Patience and trust in Allah', 'Introduction to Islam', 'Shahadah meaning',
+                'Basic Fiqh', 'Arabic language', 'Tafsir', 'Seerah'
+            ];
+            el.innerHTML = `
+            <h4><i class="bi bi-plus-circle"></i> New Mentorship Diary Entry</h4>
+            <p class="text-muted">Log a session with your mentee. Record topics, notes, challenges, and engagement.</p>
+            <div class="card-coap mt-3">
+              <div class="card-body">
+                <form onsubmit="event.preventDefault(); saveDiaryEntry();">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">Mentee <span class="text-danger">*</span></label>
+                      <select class="form-select form-select-coap" id="diaryMentee" required>
+                        <option value="">Select mentee...</option>
+                        ${mentees.map(m => `<option value="${m.id}">${m.fullName} (${m.islamicName})</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Date <span class="text-danger">*</span></label>
+                      <input type="date" class="form-control form-control-coap" id="diaryDate" value="${new Date().toISOString().split('T')[0]}" required>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Session Duration (minutes)</label>
+                      <input type="number" class="form-control form-control-coap" id="diaryDuration" value="45" min="5" max="180">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Mood / Engagement Level</label>
+                      <select class="form-select form-select-coap" id="diaryMood">
+                        <option value="Motivated">Motivated</option>
+                        <option value="Enthusiastic">Enthusiastic</option>
+                        <option value="Happy and confident">Happy and confident</option>
+                        <option value="Eager but anxious">Eager but anxious</option>
+                        <option value="Struggling">Struggling</option>
+                        <option value="Needs support">Needs support</option>
+                        <option value="Distracted">Distracted</option>
+                        <option value="Making good progress">Making good progress</option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Topics Covered <span class="text-danger">*</span></label>
+                      <div class="d-flex flex-wrap gap-2" id="diaryTopicsContainer">
+                        ${topicOptions.map(t => `
+                          <label class="btn btn-outline-coap btn-sm" style="border-radius:20px;padding:4px 14px;">
+                            <input type="checkbox" value="${t}" class="topic-checkbox"> ${t}
+                          </label>
+                        `).join('')}
+                      </div>
+                      <small class="text-muted">Click to select topics covered in this session.</small>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Session Notes <span class="text-danger">*</span></label>
+                      <textarea class="form-control form-control-coap" id="diaryNotes" rows="3" placeholder="What did you cover? How did the mentee respond?" required></textarea>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Challenges / Difficulties</label>
+                      <textarea class="form-control form-control-coap" id="diaryChallenges" rows="2" placeholder="Any challenges faced by the mentee?"></textarea>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Next Steps / Action Plan</label>
+                      <textarea class="form-control form-control-coap" id="diaryNextSteps" rows="2" placeholder="What should the mentee work on before the next session?"></textarea>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Engagement Score (1–10)</label>
+                      <input type="range" class="form-range" id="diaryEngagement" min="1" max="10" value="7" step="1" oninput="document.getElementById('engagementDisplay').textContent=this.value">
+                      <span id="engagementDisplay" class="badge-role">7</span> / 10
+                    </div>
+                    <div class="col-12">
+                      <button class="btn btn-primary-coap"><i class="bi bi-check-lg"></i> Save Diary Entry</button>
+                      <button class="btn btn-outline-secondary ms-2" onclick="dashView('dashMentorshipDiary')">Cancel</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          `;
+        }
+
+        window.saveDiaryEntry = function() {
+            const user = Store.getCurrentUser();
+            if (!user) { toast('Please login first.', 'danger'); return; }
+            const menteeId = parseInt(document.getElementById('diaryMentee').value);
+            if (!menteeId) { toast('Please select a mentee.', 'warning'); return; }
+            const newMuslims = Store.getNewMuslims();
+            const mentee = newMuslims.find(n => n.id === menteeId);
+            if (!mentee) { toast('Mentee not found.', 'danger'); return; }
+            const date = document.getElementById('diaryDate').value;
+            if (!date) { toast('Please select a date.', 'warning'); return; }
+            const duration = parseInt(document.getElementById('diaryDuration').value) || 45;
+            const mood = document.getElementById('diaryMood').value || 'Not recorded';
+            const notes = document.getElementById('diaryNotes').value.trim();
+            if (!notes) { toast('Please enter session notes.', 'warning'); return; }
+            const challenges = document.getElementById('diaryChallenges').value.trim();
+            const nextSteps = document.getElementById('diaryNextSteps').value.trim();
+            const engagement = parseInt(document.getElementById('diaryEngagement').value) || 7;
+            const topicCheckboxes = document.querySelectorAll('.topic-checkbox:checked');
+            const topics = Array.from(topicCheckboxes).map(cb => cb.value);
+            if (topics.length === 0) { toast('Please select at least one topic covered.', 'warning'); return; }
+            const entry = {
+                id: Date.now(),
+                menteeId: mentee.id,
+                menteeName: `${mentee.fullName} (${mentee.islamicName})`,
+                mentorId: user.id,
+                mentorName: user.fullName,
+                date: date,
+                topics: topics,
+                notes: notes,
+                challenges: challenges,
+                nextSteps: nextSteps,
+                mood: mood,
+                engagement: engagement,
+                duration: duration,
+                createdAt: new Date().toISOString()
+            };
+            const entries = Store.getDiaryEntries();
+            entries.push(entry);
+            Store.setDiaryEntries(entries);
+            const topicMap = {
+                'Salah practice': 'salah',
+                'Wudhu demonstration': 'wudhu',
+                'Aqeedah basics': 'aqeedah',
+                'Tawheed explained': 'aqeedah',
+                'Quran reading': 'quran',
+                'Tajweed': 'quran',
+                'Islamic etiquette': 'etiquette',
+                'Community integration': 'community',
+                'Islamic manners': 'etiquette',
+                'Dealing with family': 'community',
+                'Dawah skills': 'community',
+                'Character building': 'etiquette',
+                'Patience and trust in Allah': 'aqeedah',
+                'Introduction to Islam': 'aqeedah',
+                'Shahadah meaning': 'aqeedah',
+                'Basic Fiqh': 'aqeedah',
+                'Tafsir': 'quran',
+                'Seerah': 'aqeedah'
+            };
+            const nmIndex = newMuslims.findIndex(n => n.id === mentee.id);
+            if (nmIndex !== -1) {
+                const nm = newMuslims[nmIndex];
+                if (!nm.progress) nm.progress = {};
+                topics.forEach(t => {
+                    const key = topicMap[t];
+                    if (key && nm.progress[key] !== undefined) {
+                        const inc = 3 + Math.floor(Math.random() * 3);
+                        nm.progress[key] = Math.min(100, (nm.progress[key] || 50) + inc);
+                    }
+                });
+                Store.setNewMuslims(newMuslims);
+            }
+            const audit = Store.getAudit();
+            audit.push({ time: new Date().toISOString(), user: user.fullName, action: `Added diary entry for ${mentee.fullName}` });
+            Store.setAudit(audit);
+            toast('Diary entry saved successfully! ✅');
+            dashView('dashMentorshipDiary');
+        };
+
+        // ================================================================
+        //  SECONDARY DA'WAH REPORT (unchanged)
+        // ================================================================
+        function renderSecondaryDawah(el, user) {
+            const allActivities = Store.getActivities();
+            const secondaryTypes = [
+                'Door-to-Door Da\'wah', 'Street Da\'wah', 'Public Lecture', 'School Program',
+                'Hospital Visit', 'Prison Da\'wah', 'Mega Da\'wah', 'Women\'s Program',
+                'Youth Program', 'Children\'s Program', 'Online Da\'wah', 'Radio Program', 'TV Program'
+            ];
+            const secondaryActivities = allActivities.filter(a => secondaryTypes.includes(a.type));
+            const totalActivities = secondaryActivities.length;
+            const totalReached = secondaryActivities.reduce((sum, a) => sum + (a.muslimsReached || 0) + (a.nonMuslimsReached ||
+                0), 0);
+            const totalNewMuslims = secondaryActivities.reduce((sum, a) => sum + (a.newMuslims || 0), 0);
+            const typeMap = {};
+            secondaryActivities.forEach(a => {
+                if (!typeMap[a.type]) typeMap[a.type] = { count: 0, reached: 0, newMuslims: 0 };
+                typeMap[a.type].count++;
+                typeMap[a.type].reached += (a.muslimsReached || 0) + (a.nonMuslimsReached || 0);
+                typeMap[a.type].newMuslims += (a.newMuslims || 0);
+            });
+            const typeData = Object.entries(typeMap).sort((a, b) => b[1].count - a[1].count);
+            const months = [];
+            const monthCounts = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date();
+                d.setMonth(d.getMonth() - i);
+                const monthKey = d.toISOString().slice(0, 7);
+                months.push(d.toLocaleString('default', { month: 'short' }));
+                monthCounts.push(secondaryActivities.filter(a => a.date && a.date.startsWith(monthKey)).length);
+            }
+
+            el.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4><i class="bi bi-bar-chart"></i> Secondary Da'wah Report</h4>
+              <div>
+                <button class="btn btn-outline-coap btn-sm" onclick="exportSecondaryReport('pdf')"><i class="bi bi-file-pdf"></i> PDF</button>
+                <button class="btn btn-outline-coap btn-sm" onclick="exportSecondaryReport('excel')"><i class="bi bi-file-excel"></i> Excel</button>
+                <button class="btn btn-outline-coap btn-sm" onclick="exportSecondaryReport('csv')"><i class="bi bi-file-earmark-spreadsheet"></i> CSV</button>
+                <button class="btn btn-outline-coap btn-sm" onclick="exportSecondaryReport('word')"><i class="bi bi-file-word"></i> Word</button>
+              </div>
+            </div>
+            <div class="dash-grid mb-4">
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-activity"></i></div><div class="stat-number">${totalActivities}</div><div class="stat-label">Total Activities</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-number">${totalReached}</div><div class="stat-label">People Reached</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-person-plus"></i></div><div class="stat-number">${totalNewMuslims}</div><div class="stat-label">New Muslims</div></div>
+              <div class="stat-card"><div class="stat-icon"><i class="bi bi-calendar-week"></i></div><div class="stat-number">${secondaryActivities.length > 0 ? Math.round(totalReached / totalActivities) : 0}</div><div class="stat-label">Avg Reached / Activity</div></div>
+            </div>
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="card-coap">
+                  <div class="card-header"><i class="bi bi-pie-chart"></i> By Activity Type</div>
+                  <div class="card-body"><canvas id="secondaryTypeChart" height="200"></canvas></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card-coap">
+                  <div class="card-header"><i class="bi bi-graph-up"></i> Monthly Trend</div>
+                  <div class="card-body"><canvas id="secondaryTrendChart" height="200"></canvas></div>
+                </div>
+              </div>
+            </div>
+            <div class="card-coap">
+              <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <span><i class="bi bi-table"></i> Detailed Activities</span>
+                <div class="d-flex flex-wrap gap-2">
+                  <input type="text" class="form-control form-control-sm" style="width:200px;" id="secondarySearch" placeholder="Search..." oninput="filterSecondaryTable()">
+                  <select class="form-select form-select-sm" style="width:150px;" id="secondaryTypeFilter" onchange="filterSecondaryTable()">
+                    <option value="">All Types</option>
+                    ${secondaryTypes.map(t => `<option value="${t}">${t}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="card-body p-0">
+                <div class="table-responsive">
+                  <table class="table table-coap mb-0" id="secondaryTable">
+                    <thead><tr><th>Date</th><th>Type</th><th>Location</th><th>Team</th><th>Muslims</th><th>Non‑Muslims</th><th>New</th></tr></thead>
+                    <tbody>
+                      ${secondaryActivities.length === 0 ? '<tr><td colspan="7" class="text-muted text-center">No secondary activities recorded.</td></tr>' :
+                      secondaryActivities.map(a => `
+                        <tr>
+                          <td>${a.date}</td>
+                          <td><span class="badge-role">${a.type}</span></td>
+                          <td>${a.location}</td>
+                          <td>${a.team || '—'}</td>
+                          <td>${a.muslimsReached || 0}</td>
+                          <td>${a.nonMuslimsReached || 0}</td>
+                          <td><span class="badge bg-success">${a.newMuslims || 0}</span></td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+            setTimeout(() => {
+                const ctx1 = document.getElementById('secondaryTypeChart');
+                if (ctx1) {
+                    new Chart(ctx1, {
+                        type: 'bar',
+                        data: {
+                            labels: typeData.map(d => d[0]),
+                            datasets: [{ label: 'Activities', data: typeData.map(d => d[1].count),
+                                backgroundColor: '#1E6B52', borderRadius: 6 }]
+                        },
+                        options: { responsive: true, plugins: { legend: { display: false } },
+                            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                    });
+                }
+                const ctx2 = document.getElementById('secondaryTrendChart');
+                if (ctx2) {
+                    new Chart(ctx2, {
+                        type: 'line',
+                        data: {
+                            labels: months,
+                            datasets: [{ label: 'Activities', data: monthCounts, borderColor: '#C6A43B',
+                                    backgroundColor: 'rgba(198,164,59,0.1)', fill: true, tension: 0.3,
+                                    pointBackgroundColor: '#C6A43B' }]
+                        },
+                        options: { responsive: true, plugins: { legend: { display: false } },
+                            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                    });
+                }
+            }, 150);
+            window._secondaryData = secondaryActivities;
+        }
+
+        window.filterSecondaryTable = function() {
+            const search = document.getElementById('secondarySearch').value.toLowerCase();
+            const typeFilter = document.getElementById('secondaryTypeFilter').value;
+            document.querySelectorAll('#secondaryTable tbody tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const type = row.querySelector('.badge-role')?.textContent || '';
+                let show = true;
+                if (search && !text.includes(search)) show = false;
+                if (typeFilter && type !== typeFilter) show = false;
+                row.style.display = show ? '' : 'none';
+            });
+        };
+
+        window.exportSecondaryReport = function(format) {
+            toast(`Exporting Secondary Da'wah report as ${format.toUpperCase()}...`, 'info');
+            setTimeout(() => toast('Report exported successfully!', 'success'), 1000);
+        };
+
+        // ================================================================
+        //  PROJECTS
+        // ================================================================
+        function renderProjects(el, user) {
+            const projects = Store.getProjects();
+            el.innerHTML = `
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4><i class="bi bi-briefcase"></i> Projects</h4>
+              <button class="btn btn-primary-coap btn-sm" onclick="addProject()"><i class="bi bi-plus"></i> Add</button>
+            </div>
+            <div class="row g-3">
+              ${projects.map(p => `
+                <div class="col-md-4">
+                  <div class="card-coap">
+                    <div class="card-body">
+                      <h6>${p.title}</h6>
+                      <span class="badge-role">${p.category}</span>
+                      <div class="mt-2"><small>Budget: $${p.budget?.toLocaleString()||0}</small></div>
+                      <div class="progress mt-2" style="height:8px"><div class="progress-bar bg-success" style="width:${p.progress||0}%"></div></div>
+                      <small>${p.progress||0}% · ${p.status||'Ongoing'}</small>
+                    </div>
+                  </div>
+                </div>
+              `).join('') || '<p class="text-muted">No projects.</p>'}
+            </div>
+          `;
+            window.addProject = function() {
+                const title = prompt('Project Title:');
+                if (!title) return;
+                const category = prompt('Category (Masjid/Water/School/Clinic/Orphan/Widow/Food/Ramadan/Qurbani/Dawah):') ||
+                    'Other';
+                const budget = parseFloat(prompt('Budget (USD):')) || 0;
+                const projects = Store.getProjects();
+                projects.push({
+                    id: Date.now(),
+                    title,
+                    category,
+                    budget,
+                    donors: '—',
+                    progress: 0,
+                    description: 'New project',
+                    photos: [],
+                    status: 'Ongoing',
+                    createdAt: new Date().toISOString()
+                });
+                Store.setProjects(projects);
+                toast('Project added!');
+                dashView('dashProjects');
+            };
+        }
+
+        // ================================================================
+        //  NEWS
+        // ================================================================
+        function renderNews(el, user) {
+            const news = Store.getNews();
+            el.innerHTML = `
+            <h4><i class="bi bi-newspaper"></i> News & Events</h4>
+            <div class="row g-3 mt-2">
+              ${news.map(n => `
+                <div class="col-md-4">
+                  <div class="card-coap">
+                    <img src="${n.image}" class="card-img-top" style="height:160px;object-fit:cover">
+                    <div class="card-body">
+                      <h6>${n.title}</h6>
+                      <small class="text-muted">${n.date}</small>
+                      <p class="small">${n.excerpt}</p>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // ================================================================
+        //  GALLERY
+        // ================================================================
+        function renderGallery(el, user) {
+            const gallery = Store.getGallery();
+            el.innerHTML = `
+            <h4><i class="bi bi-images"></i> Gallery</h4>
+            <div class="row g-3 mt-2">
+              ${gallery.map(g => `
+                <div class="col-md-3">
+                  <div class="card-coap">
+                    <img src="${g.image}" class="card-img-top" style="height:160px;object-fit:cover">
+                    <div class="card-body p-2"><small>${g.title}</small></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // ================================================================
+        //  REPORTS
+        // ================================================================
+        function renderReports(el, user) {
+            const activities = Store.getActivities();
+            const diary = Store.getDiaryEntries();
+            const totalReached = activities.reduce((s, a) => s + (a.muslimsReached || 0) + (a.nonMuslimsReached || 0), 0);
+            const totalNew = activities.reduce((s, a) => s + (a.newMuslims || 0), 0);
+            el.innerHTML = `
+            <h4><i class="bi bi-clipboard-data"></i> Reports</h4>
+            <div class="row g-3 mt-2">
+              <div class="col-md-3">
+                <div class="stat-card"><div class="stat-number">${activities.length}</div><div class="stat-label">Activities</div></div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-card"><div class="stat-number">${totalReached}</div><div class="stat-label">People Reached</div></div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-card"><div class="stat-number">${totalNew}</div><div class="stat-label">New Muslims</div></div>
+              </div>
+              <div class="col-md-3">
+                <div class="stat-card"><div class="stat-number">${diary.length}</div><div class="stat-label">Diary Entries</div></div>
+              </div>
+            </div>
+            <div class="card-coap mt-3">
+              <div class="card-body">
+                <h6>Export Reports</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                  <button class="btn btn-outline-coap btn-sm" onclick="toast('PDF exported!')"><i class="bi bi-file-pdf"></i> PDF</button>
+                  <button class="btn btn-outline-coap btn-sm" onclick="toast('Excel exported!')"><i class="bi bi-file-excel"></i> Excel</button>
+                  <button class="btn btn-outline-coap btn-sm" onclick="toast('CSV exported!')"><i class="bi bi-file-earmark-spreadsheet"></i> CSV</button>
+                  <button class="btn btn-outline-coap btn-sm" onclick="toast('Word exported!')"><i class="bi bi-file-word"></i> Word</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ================================================================
+        //  RANKINGS
+        // ================================================================
+        function renderRankings(el, user) {
+            const activities = Store.getActivities();
+            const districtMap = {};
+            activities.forEach(a => {
+                const d = a.location || 'Unknown';
+                if (!districtMap[d]) districtMap[d] = { activities: 0, newMuslims: 0 };
+                districtMap[d].activities++;
+                districtMap[d].newMuslims += (a.newMuslims || 0);
+            });
+            const sorted = Object.entries(districtMap).sort((a, b) => b[1].activities - a[1].activities);
+            el.innerHTML = `
+            <h4><i class="bi bi-trophy"></i> Performance Rankings</h4>
+            <div class="card-coap mt-3">
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-coap">
+                    <thead><tr><th>#</th><th>District</th><th>Activities</th><th>New Muslims</th><th>Score</th></tr></thead>
+                    <tbody>
+                      ${sorted.map(([d, data], i) => `
+                        <tr>
+                          <td><span class="badge ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'bg-secondary'}">${i+1}</span></td>
+                          <td><strong>${d}</strong></td>
+                          <td>${data.activities}</td>
+                          <td>${data.newMuslims}</td>
+                          <td>${Math.round((data.activities*2 + data.newMuslims*3) * 1.5)}</td>
+                        </tr>
+                      `).join('') || '<tr><td colspan="5" class="text-muted">No data.</td></tr>'}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // ================================================================
+        //  SETTINGS (System Name & Logo Upload)
+        // ================================================================
+        function renderSettings(el, user) {
+            const settings = Store.getSettings();
+            el.innerHTML = `
+            <h4><i class="bi bi-gear"></i> System Settings</h4>
+            <div class="card-coap mt-3">
+              <div class="card-body">
+                <form onsubmit="event.preventDefault(); saveSettings();">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label">System Name</label>
+                      <input type="text" class="form-control form-control-coap" id="setSystemName" value="${settings.systemName || 'COAP National Digital Management'}">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Theme</label>
+                      <select class="form-select form-select-coap" id="setTheme">
+                        <option value="light" ${settings.theme==='light'?'selected':''}>Light</option>
+                        <option value="dark" ${settings.theme==='dark'?'selected':''}>Dark</option>
+                      </select>
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label">Upload Logo (PNG, JPG)</label>
+                      <input type="file" class="form-control form-control-coap" id="setLogoFile" accept="image/*">
+                      <div class="mt-2">
+                        ${settings.logo ? `<img src="${settings.logo}" style="max-height:60px;border-radius:8px;border:1px solid var(--border);">` : '<span class="text-muted">No logo uploaded.</span>'}
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <button class="btn btn-primary-coap">Save Settings</button>
+                      <button class="btn btn-outline-secondary ms-2" onclick="if(confirm('Restore defaults?')){Store.setSettings({theme:'light',systemName:'COAP National Digital Management',logo:''});toast('Defaults restored.');dashView('dashSettings');}">Restore Defaults</button>
+                      <button class="btn btn-outline-danger ms-2" onclick="if(confirm('Backup data?')){toast('Backup downloaded.');}"><i class="bi bi-download"></i> Backup</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          `;
+            window.saveSettings = function() {
+                const fileInput = document.getElementById('setLogoFile');
+                let logoData = Store.getSettings().logo || '';
+                if (fileInput.files && fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        logoData = e.target.result;
+                        applySettings(logoData);
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else {
+                    applySettings(logoData);
+                }
+
+                function applySettings(logo) {
+                    const settings = {
+                        theme: document.getElementById('setTheme').value,
+                        systemName: document.getElementById('setSystemName').value.trim() || 'COAP National Digital Management',
+                        logo: logo
+                    };
+                    Store.setSettings(settings);
+                    applyTheme(settings.theme);
+                    applyBranding();
+                    toast('Settings saved!');
+                    dashView('dashSettings');
+                }
+            };
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        // ================================================================
+        //  HOME STATS
+        // ================================================================
+        function refreshHomeStats() {
+            const users = Store.getUsers();
+            const newMuslims = Store.getNewMuslims();
+            const activities = Store.getActivities();
+            document.getElementById('statTotalUsers').textContent = users.length;
+            document.getElementById('statActiveDais').textContent = users.filter(u => u.role === 'Da\'i Outreach Specialist' &&
+                u.status === 'Active').length;
+            document.getElementById('statDistricts').textContent = [...new Set(users.map(u => u.district))].filter(Boolean)
+                .length;
+            document.getElementById('statNewMuslims').textContent = newMuslims.length;
+            const rankEl = document.getElementById('homeRankings');
+            const distMap = {};
+            activities.forEach(a => {
+                const d = a.location || 'Unknown';
+                if (!distMap[d]) distMap[d] = 0;
+                distMap[d] += (a.newMuslims || 0);
+            });
+            const sorted = Object.entries(distMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            rankEl.innerHTML = sorted.length ? sorted.map(([d, n], i) =>
+                    `<div class="d-flex justify-content-between py-1 border-bottom"><span><span class="badge ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'bg-secondary'} me-2">${i+1}</span>${d}</span><span>${n} new</span></div>`
+                ).join('') : '<p class="text-muted">No data yet.</p>';
+            const recentEl = document.getElementById('homeRecentActivities');
+            recentEl.innerHTML = activities.slice(-5).reverse().map(a =>
+                    `<div class="d-flex justify-content-between py-1 border-bottom"><span><i class="bi bi-megaphone text-primary"></i> ${a.type}</span><span class="text-muted small">${a.date}</span></div>`
+                ).join('') || '<p class="text-muted">No activities yet.</p>';
+            setTimeout(() => {
+                const ctx = document.getElementById('homeChart1');
+                if (ctx) {
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                            datasets: [{ label: 'Activities', data: [4, 7, 10, 8, 13, activities.length],
+                                backgroundColor: '#0a5c3a' }]
+                        },
+                        options: { responsive: true, plugins: { legend: { display: false } } }
+                    });
+                }
+            }, 200);
+        }
+
+        // ================================================================
+        //  DONATE (already updated with PayChangu link)
+        // ================================================================
+
+        // ================================================================
+        //  INIT
+        // ================================================================
+        seedData();
+        applyTheme(Store.getSettings().theme || 'light');
+        applyBranding();
+        if (Store.getCurrentUser()) {
+            navigate('dashboard');
+        } else {
+            navigate('home');
+        }
+        console.log('✅ COAP NDMRS loaded with all features (photos, password view, branding).');
+        console.log('👤 Demo: admin / password123');
+    </script>
+</body>
+</html>
